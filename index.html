@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CV Analyzer — Smart Resume Evaluation</title>
+    <meta name="description" content="Upload your CV and evaluate it against customizable criteria. Get detailed match scores and recommendations — fully offline, no API needed.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+    <!-- Animated background -->
+    <div class="bg-gradient"></div>
+    <div class="bg-grid"></div>
+
+    <!-- Header -->
+    <header id="app-header">
+        <div class="header-inner">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="16" y1="13" x2="8" y2="13"/>
+                        <line x1="16" y1="17" x2="8" y2="17"/>
+                        <polyline points="10 9 9 9 8 9"/>
+                    </svg>
+                </div>
+                <h1>CV Analyzer</h1>
+            </div>
+            <div class="header-badge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                100% Offline
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="app-main">
+        <!-- Step Indicators -->
+        <div class="steps-bar">
+            <div class="step active" data-step="1">
+                <div class="step-number">1</div>
+                <span class="step-label">Upload CV</span>
+            </div>
+            <div class="step-connector"></div>
+            <div class="step" data-step="2">
+                <div class="step-number">2</div>
+                <span class="step-label">Set Criteria</span>
+            </div>
+            <div class="step-connector"></div>
+            <div class="step" data-step="3">
+                <div class="step-number">3</div>
+                <span class="step-label">Results</span>
+            </div>
+        </div>
+
+        <!-- Panel 1: Upload -->
+        <section id="panel-upload" class="panel active">
+            <div class="panel-card glass-card">
+                <div class="panel-header">
+                    <h2>Upload Your CV</h2>
+                    <p class="panel-subtitle">Drag & drop your PDF resume or click to browse</p>
+                </div>
+                <div id="drop-zone" class="drop-zone">
+                    <div class="drop-zone-content">
+                        <div class="drop-icon">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="17 8 12 3 7 8"/>
+                                <line x1="12" y1="3" x2="12" y2="15"/>
+                            </svg>
+                        </div>
+                        <p class="drop-text">Drop your PDF here</p>
+                        <p class="drop-subtext">or click to browse files</p>
+                        <span class="drop-badge">PDF only • Max 10MB</span>
+                    </div>
+                    <input type="file" id="file-input" accept=".pdf" hidden>
+                </div>
+
+                <!-- File info (shown after upload) -->
+                <div id="file-info" class="file-info hidden">
+                    <div class="file-info-header">
+                        <div class="file-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                <polyline points="14 2 14 8 20 8"/>
+                            </svg>
+                        </div>
+                        <div class="file-meta">
+                            <span id="file-name" class="file-name">document.pdf</span>
+                            <span id="file-details" class="file-details">3 pages • 245 KB</span>
+                        </div>
+                        <button id="btn-remove-file" class="btn-icon-sm" title="Remove file">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="18" y1="6" x2="6" y2="18"/>
+                                <line x1="6" y1="6" x2="18" y2="18"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="file-preview-container">
+                        <details class="text-preview">
+                            <summary>Preview extracted text</summary>
+                            <pre id="text-preview-content"></pre>
+                        </details>
+                    </div>
+                </div>
+
+                <div class="panel-footer">
+                    <button id="btn-to-criteria" class="btn-primary" disabled>
+                        Continue to Criteria
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                            <polyline points="12 5 19 12 12 19"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Panel 2: Criteria -->
+        <section id="panel-criteria" class="panel">
+            <div class="panel-card glass-card">
+                <div class="panel-header">
+                    <h2>Define Evaluation Criteria</h2>
+                    <p class="panel-subtitle">Customize what you're looking for in this CV</p>
+                </div>
+
+                <!-- Role Template -->
+                <div class="criteria-section">
+                    <label class="section-label">Quick Start — Role Template</label>
+                    <div class="template-select-wrapper">
+                        <select id="role-template" class="select-styled">
+                            <option value="">Choose a role template...</option>
+                            <option value="frontend">Frontend Developer</option>
+                            <option value="backend">Backend Developer</option>
+                            <option value="fullstack">Full Stack Developer</option>
+                            <option value="data-scientist">Data Scientist</option>
+                            <option value="devops">DevOps Engineer</option>
+                            <option value="project-manager">Project Manager</option>
+                            <option value="ux-designer">UX Designer</option>
+                            <option value="mobile-dev">Mobile Developer</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Criteria Categories -->
+                <div id="criteria-categories" class="criteria-categories">
+                    <!-- Skills -->
+                    <div class="criteria-card" data-category="skills">
+                        <div class="criteria-card-header">
+                            <label class="toggle-label">
+                                <input type="checkbox" class="toggle-checkbox" data-category="skills" checked>
+                                <span class="toggle-switch"></span>
+                                <span class="criteria-title">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                                    Technical Skills
+                                </span>
+                            </label>
+                        </div>
+                        <div class="criteria-card-body">
+                            <input type="text" class="criteria-input" id="input-skills" placeholder="e.g., JavaScript, React, Node.js, TypeScript" data-category="skills">
+                            <p class="criteria-hint">Comma-separated list of required skills</p>
+                        </div>
+                    </div>
+
+                    <!-- Experience -->
+                    <div class="criteria-card" data-category="experience">
+                        <div class="criteria-card-header">
+                            <label class="toggle-label">
+                                <input type="checkbox" class="toggle-checkbox" data-category="experience" checked>
+                                <span class="toggle-switch"></span>
+                                <span class="criteria-title">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                                    Experience
+                                </span>
+                            </label>
+                        </div>
+                        <div class="criteria-card-body">
+                            <div class="input-row">
+                                <label>Minimum years</label>
+                                <input type="number" class="criteria-input criteria-input-sm" id="input-experience" min="0" max="30" value="3" data-category="experience">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Education -->
+                    <div class="criteria-card" data-category="education">
+                        <div class="criteria-card-header">
+                            <label class="toggle-label">
+                                <input type="checkbox" class="toggle-checkbox" data-category="education" checked>
+                                <span class="toggle-switch"></span>
+                                <span class="criteria-title">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 4 3 6 3s6-1 6-3v-5"/></svg>
+                                    Education
+                                </span>
+                            </label>
+                        </div>
+                        <div class="criteria-card-body">
+                            <select class="select-styled" id="input-education" data-category="education">
+                                <option value="any">Any level</option>
+                                <option value="high-school">High School</option>
+                                <option value="bachelors" selected>Bachelor's Degree</option>
+                                <option value="masters">Master's Degree</option>
+                                <option value="phd">PhD / Doctorate</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Languages -->
+                    <div class="criteria-card" data-category="languages">
+                        <div class="criteria-card-header">
+                            <label class="toggle-label">
+                                <input type="checkbox" class="toggle-checkbox" data-category="languages">
+                                <span class="toggle-switch"></span>
+                                <span class="criteria-title">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                                    Languages
+                                </span>
+                            </label>
+                        </div>
+                        <div class="criteria-card-body">
+                            <input type="text" class="criteria-input" id="input-languages" placeholder="e.g., English, Spanish, Mandarin" data-category="languages">
+                            <p class="criteria-hint">Comma-separated list of required languages</p>
+                        </div>
+                    </div>
+
+                    <!-- Certifications -->
+                    <div class="criteria-card" data-category="certifications">
+                        <div class="criteria-card-header">
+                            <label class="toggle-label">
+                                <input type="checkbox" class="toggle-checkbox" data-category="certifications">
+                                <span class="toggle-switch"></span>
+                                <span class="criteria-title">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+                                    Certifications
+                                </span>
+                            </label>
+                        </div>
+                        <div class="criteria-card-body">
+                            <input type="text" class="criteria-input" id="input-certifications" placeholder="e.g., AWS Solutions Architect, PMP, Scrum Master" data-category="certifications">
+                            <p class="criteria-hint">Comma-separated list of desired certifications</p>
+                        </div>
+                    </div>
+
+                    <!-- Soft Skills -->
+                    <div class="criteria-card" data-category="soft-skills">
+                        <div class="criteria-card-header">
+                            <label class="toggle-label">
+                                <input type="checkbox" class="toggle-checkbox" data-category="soft-skills">
+                                <span class="toggle-switch"></span>
+                                <span class="criteria-title">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                    Soft Skills
+                                </span>
+                            </label>
+                        </div>
+                        <div class="criteria-card-body">
+                            <input type="text" class="criteria-input" id="input-soft-skills" placeholder="e.g., Leadership, Communication, Problem Solving" data-category="soft-skills">
+                            <p class="criteria-hint">Comma-separated list of desired soft skills</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Custom Criteria -->
+                <div class="criteria-section">
+                    <label class="section-label">Custom Criteria</label>
+                    <div id="custom-criteria-list" class="custom-criteria-list"></div>
+                    <div class="custom-criteria-add">
+                        <input type="text" id="input-custom-criteria" class="criteria-input" placeholder="Add a custom requirement, e.g., 'Must have startup experience'">
+                        <button id="btn-add-custom" class="btn-secondary-sm">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            Add
+                        </button>
+                    </div>
+                </div>
+
+                <div class="panel-footer">
+                    <button id="btn-back-upload" class="btn-ghost">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="19" y1="12" x2="5" y2="12"/>
+                            <polyline points="12 19 5 12 12 5"/>
+                        </svg>
+                        Back
+                    </button>
+                    <button id="btn-analyze" class="btn-primary">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                        </svg>
+                        Analyze CV
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Panel 3: Results -->
+        <section id="panel-results" class="panel">
+            <div class="panel-card glass-card">
+                <!-- Loading State -->
+                <div id="results-loading" class="results-loading hidden">
+                    <div class="loader-ring"></div>
+                    <p class="loader-text">Analyzing your CV...</p>
+                    <p class="loader-subtext">Running local pattern matching</p>
+                </div>
+
+                <!-- Results Content -->
+                <div id="results-content" class="results-content hidden">
+                    <div class="panel-header">
+                        <h2>Analysis Results</h2>
+                        <p class="panel-subtitle">Here's how the CV matches your criteria</p>
+                    </div>
+
+                    <!-- Overall Score -->
+                    <div class="score-hero">
+                        <div class="score-gauge">
+                            <svg viewBox="0 0 200 200" class="gauge-svg">
+                                <defs>
+                                    <linearGradient id="gauge-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#8b5cf6"/>
+                                        <stop offset="100%" stop-color="#06b6d4"/>
+                                    </linearGradient>
+                                </defs>
+                                <circle cx="100" cy="100" r="85" class="gauge-bg"/>
+                                <circle cx="100" cy="100" r="85" class="gauge-fill" id="gauge-fill"/>
+                            </svg>
+                            <div class="gauge-value">
+                                <span id="score-value" class="score-number">0</span>
+                                <span class="score-percent">%</span>
+                            </div>
+                        </div>
+                        <div class="score-label" id="score-label">Analyzing...</div>
+                    </div>
+
+                    <!-- Category Breakdown -->
+                    <div id="category-results" class="category-results"></div>
+
+                    <!-- Detailed Findings -->
+                    <div id="detailed-findings" class="detailed-findings"></div>
+
+                    <!-- Summary -->
+                    <div id="summary-section" class="summary-section"></div>
+
+                    <div class="panel-footer">
+                        <button id="btn-back-criteria" class="btn-ghost">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="19" y1="12" x2="5" y2="12"/>
+                                <polyline points="12 19 5 12 12 5"/>
+                            </svg>
+                            Modify Criteria
+                        </button>
+                        <button id="btn-export" class="btn-secondary">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="7 10 12 15 17 10"/>
+                                <line x1="12" y1="15" x2="12" y2="3"/>
+                            </svg>
+                            Export Report
+                        </button>
+                        <button id="btn-new-analysis" class="btn-primary">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="23 4 23 10 17 10"/>
+                                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                            </svg>
+                            New Analysis
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden">
+        <span id="toast-message"></span>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
